@@ -35,6 +35,9 @@ services:
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      # The image defaults to /tmp/kraft-combined-logs, which left kafka_data
+      # empty and lost every topic whenever the container was recreated.
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_HEAP_OPTS: "-Xmx256m -Xms256m"
     volumes:
       - kafka_data:/var/lib/kafka/data
@@ -82,7 +85,8 @@ services:
     restart: unless-stopped
     env_file: api.env
     ports:
-      - "5229:8080"
+      # Loopback only: nginx on the VPS host is the single public entry point.
+      - "127.0.0.1:5229:8080"
     depends_on:
       - postgres
       - opensearch
@@ -98,7 +102,8 @@ services:
     restart: unless-stopped
     env_file: frontend.env
     ports:
-      - "3000:3000"
+      # Loopback only: nginx on the VPS host is the single public entry point.
+      - "127.0.0.1:3000:3000"
     depends_on:
       - api
 
